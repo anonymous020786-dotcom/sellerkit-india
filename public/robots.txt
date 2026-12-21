@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tools.zestcommerce.in/sitemap.xml
+Sitemap: https://anonymous020786-dotcom.github.io/sellerkit-india/sitemap.xml
