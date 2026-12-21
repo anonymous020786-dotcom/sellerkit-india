@@ -225,3 +225,10 @@ body[data-tool^="o"] #workspace #legacy{display:none}
 @media(max-width:575px){.articles{grid-template-columns:1fr}.stat{padding:18px 22px}.story{padding:18px}.siteHead .wrap{gap:3px}.siteHead .headlinks{gap:5px}.siteHead .headlinks a.finder{padding:5px}}
 @media(max-width:380px){.siteHead .manage svg{display:none}.siteHead .headlinks a.manage{padding:8px 7px}.siteHead .headlinks a.finder{padding:3px}.siteHead .headlinks{gap:7px}}
 @media print{body.printing .siteFoot{display:none!important}}
+
+.compose{min-width:0;overflow-wrap:anywhere}
+.compose button:disabled{opacity:.65;cursor:wait}
+.compose [data-kind="error"]{color:#9d2432}
+.compose [data-kind="ok"]{color:#096650}
+.compose #draftStatus:not(:empty){margin-top:16px;padding:12px;background:#f3f6fc;border-radius:10px}
+.compose a{color:#194cc6;text-decoration:underline}

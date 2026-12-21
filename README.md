@@ -46,7 +46,7 @@ GitHub Pages serves the root of the `gh-pages` branch. After validating and comm
 
 For other hosting, publish the contents of [public/](public/) to the web root of a static host. No application server, database or package install is required. The site uses relative page links. Its canonical URLs, structured data, robots.txt and sitemap target [the GitHub Pages project URL](https://anonymous020786-dotcom.github.io/sellerkit-india/). For a different domain, update that metadata and the contact address before publishing.
 
-The [contact page](public/contact-us.html) prepares an email draft or copies it to the clipboard. Sending requires a mail app and a working destination mailbox. Hosting, DNS, TLS and mail delivery are managed separately from this repository.
+The [contact form](public/contact-us.html) sends messages to **contact@zestcommerce.in** via FormSubmit over HTTPS. The recipient must activate the form once. The site contains no mailbox password or API key. When changing domains or recipients, verify the destination and contact-page security policy, then test delivery from the deployed page. The copy option works independently of delivery.
 
 ## Data and assumptions
 
