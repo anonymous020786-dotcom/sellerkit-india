@@ -10,12 +10,12 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-site = root / "public"
+site = root / "dist"
 parser = argparse.ArgumentParser()
 parser.add_argument("--package", action="store_true")
 args = parser.parse_args()
 base = "https://anonymous020786-dotcom.github.io/sellerkit-india/"
-files = [f for f in sorted(site.iterdir()) if f.is_file()]
+files = [f for f in sorted(site.rglob("*")) if f.is_file()]
 urls = set()
 titles = set()
 tools = 0
@@ -50,7 +50,8 @@ if args.package:
     target = root / "SellerKit-India.zip"
     with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         for path in files:
-            archive.write(path, path.name)
+            archive.write(path, path.relative_to(site))
     with ZipFile(target) as archive:
         assert archive.testzip() is None
     print(target.name)
+

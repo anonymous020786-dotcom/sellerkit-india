@@ -1,0 +1,320 @@
+<body>
+  <script>
+    let queue = [
+        "index.html",
+        "generators.html",
+        "marketplaces.html",
+        "calculators.html",
+        "documents.html",
+        "store.html",
+        "numbers.html",
+        "addresses.html",
+        "dates.html",
+        "developers.html",
+        "amazon-profit.html",
+        "flipkart-profit.html",
+        "meesho-profit.html",
+        "compare-marketplaces.html",
+        "returns-rto.html",
+        "bulk-sku-profit.html",
+        "profit-calculator.html",
+        "gst-calculator.html",
+        "selling-price.html",
+        "shipping-calculator.html",
+        "discount-calculator.html",
+        "gst-invoice.html",
+        "bulk-barcodes.html",
+        "sku-generator.html",
+        "shipping-label.html",
+        "inventory.html",
+        "orders.html",
+        "low-stock.html",
+        "daily-reports.html",
+        "ean-generator.html",
+        "isbn-generator.html",
+        "asin-generator.html",
+        "imei-generator.html",
+        "random-number.html",
+        "fixed-length-number.html",
+        "decimal-number.html",
+        "prime-number.html",
+        "pin-generator.html",
+        "wps-number.html",
+        "address-generator.html",
+        "city-address.html",
+        "coin-address.html",
+        "ip-generator.html",
+        "my-ip.html",
+        "mac-generator.html",
+        "mac-vendor.html",
+        "date-generator.html",
+        "date-time-generator.html",
+        "time-generator.html",
+        "hex-generator.html",
+        "secret-key.html",
+        "password-generator.html",
+        "htpasswd-generator.html",
+        "base64-generator.html",
+        "bytes-generator.html",
+        "hash-generator.html",
+        "uuid-generator.html",
+        "about-us.html",
+        "privacy-policy.html",
+        "terms-and-conditions.html",
+        "disclaimer.html",
+        "contact-us.html",
+        "blog.html",
+        "marketplace-profit-per-order.html",
+        "reduce-rto-costs.html",
+        "gst-inclusive-pricing-invoices.html",
+        "volumetric-weight-shipping-cost.html",
+        "inventory-reorder-level.html",
+        "sku-and-barcode-system.html",
+      ],
+      results = [],
+      problems = [];
+
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
+    async function waitFor(test) {
+      for (let n = 0; n < 200; n++) {
+        if (test()) return;
+        await pause();
+      }
+      throw Error("Timed out: " + test);
+    }
+    async function run() {
+      for (const file of queue) {
+        const f = document.createElement("iframe");
+        f.style = "width:375px;height:850px";
+        document.body.append(f);
+        await new Promise((done) => {
+          f.onload = done;
+          f.src = "/" + file;
+        });
+        try {
+          const w = f.contentWindow,
+            d = f.contentDocument,
+            q = (s) => d.querySelector(s),
+            k = d.body.dataset.tool || "",
+            a = k[0],
+            b = +k.slice(1);
+          w.addEventListener("error", (e) => problems.push([file, e.message]));
+          const change = (el, v) => {
+            Object.getOwnPropertyDescriptor(
+              Object.getPrototypeOf(el),
+              "value",
+            ).set.call(el, v);
+            el.dispatchEvent(
+              new w.Event(el.tagName === "SELECT" ? "change" : "input", {
+                bubbles: true,
+              }),
+            );
+          };
+          const downloads = [];
+          w.URL.createObjectURL = (blob) => {
+            downloads.push(blob);
+            return "blob:test";
+          };
+          w.HTMLAnchorElement.prototype.click = () => {};
+          const target = {
+            g: "#run",
+            d: "#maker input",
+            o: "#opTable",
+            p: "#planResult",
+            c: "#inputs",
+          }[a];
+          if (target)
+            await waitFor(
+              () =>
+                q(target)?.offsetWidth || q(target)?.parentElement?.offsetWidth,
+            );
+          else await pause();
+          if (d.documentElement.scrollWidth > d.documentElement.clientWidth + 1)
+            problems.push([file, "overflow", d.documentElement.scrollWidth]);
+          if (a === "g" && b !== 14) {
+            if (b === 23) {
+              change(q("#gc1"), "Test123");
+              await pause();
+            }
+            q("#run").click();
+            await waitFor(
+              () =>
+                !q("#run").disabled &&
+                q("#status").textContent !== "Ready to generate.",
+            );
+            if (!q("#list").value)
+              problems.push([file, q("#status").textContent]);
+          }
+          if (a === "p") {
+            change(q("#marketPick"), "6");
+            await pause();
+            results.push([file, q("#planResult").innerText.slice(0, 60)]);
+          }
+          if (a === "c") {
+            if (!q("#results strong") && b !== 7)
+              problems.push([file, q("#results").innerText]);
+            if (b === 5) {
+              results.push(q("#results strong").textContent);
+              q("#save").click();
+              await pause();
+              q("#close").click();
+              change(q("#inputs").elements[1], "1200");
+              await pause();
+              results.push(q("#results strong").textContent);
+            }
+            if (b === 1) {
+              q("#saved").click();
+              await pause();
+              results.push(q("#content").textContent);
+            }
+          }
+          if (a === "o") {
+            if (b === 0) {
+              q("#opAdd").click();
+              await pause();
+              for (let [j, v] of ["SHIRT", "Test", 10, 150, 5].entries())
+                change(q("[name=c" + j + "]"), String(v));
+              await pause();
+              q(".opForm button").click();
+              await pause();
+              q("#opExcel").click();
+              await pause();
+              const file = new w.File([downloads[0]], "inventory.xlsx");
+              const dt = new w.DataTransfer();
+              dt.items.add(file);
+              q("#opFile").files = dt.files;
+              q("#opFile").dispatchEvent(
+                new w.Event("change", { bubbles: true }),
+              );
+              await waitFor(() => q("dialog").open);
+              results.push(q("#content").textContent);
+              if (!q("#content button")) throw Error("Excel import failed");
+              q("#content button").click();
+              await pause();
+            }
+            if (b === 1) {
+              q("#opAdd").click();
+              await pause();
+              for (let [j, v] of Object.entries({
+                0: "A1",
+                4: "6",
+                5: "300",
+                7: "100",
+                8: "Delivered",
+              }))
+                change(q("[name=c" + j + "]"), v);
+              await pause();
+              q(".opForm button").click();
+              await pause();
+            }
+            if (b >= 2) results.push(q("#opTable").innerText);
+            if (q("#opPDF").disabled) throw Error("Empty report");
+            q("#opPDF").click();
+            await pause();
+            if (downloads.at(-1)?.type !== "application/pdf")
+              throw Error("PDF failed");
+            results.push([
+              file,
+              q("#opTitle").textContent,
+              q("#opNote").textContent.slice(0, 30),
+            ]);
+          }
+          if (a === "d") {
+            const data =
+              b === 0
+                ? {
+                    seller: "Demo",
+                    gstin: "27ABCDE1234F1Z5",
+                    from: "Mumbai 400001",
+                    buyer: "Test",
+                    bill: "Pune 411001",
+                    state: "Maharashtra",
+                    pos: "27",
+                    sign: "Seller",
+                  }
+                : b === 3
+                  ? {
+                      order: "ORD-01",
+                      awb: "AWB-012",
+                      courier: "Sample",
+                      name: "Sample",
+                      phone: "9876543210",
+                      dest: "Pune Maharashtra",
+                      pin: "411001",
+                      contents: "Shirt",
+                      back: "Mumbai 400001",
+                    }
+                  : {};
+            for (const [k, v] of Object.entries(data)) change(q("#d_" + k), v);
+            await pause();
+            q("#pdfDoc").click();
+            await pause();
+            if (downloads.at(-1)?.type !== "application/pdf")
+              throw Error("Document failed " + q("#preview").textContent);
+          }
+          if (a === "d")
+            results.push([
+              file,
+              q("#preview").textContent,
+              q("#preview canvas")?.width,
+            ]);
+          if (file === "blog.html" || file === "index.html") {
+            const input = q("#blogQuery,#search");
+            await waitFor(() =>
+              Object.keys(input).some((x) => x.startsWith("__react")),
+            );
+            change(input, "RTO");
+            await pause();
+            results.push([file, q("#articlesFound,#count").textContent]);
+          }
+          if (file === "contact-us.html") {
+            await waitFor(() => !q("#sendMessage").disabled);
+            w.fetch = async () => ({
+              ok: true,
+              json: async () => ({ success: true }),
+            });
+            change(q("#reply"), "example@example.com");
+            change(q("#message"), "Sample message");
+            q("#sendMessage").click();
+            await pause();
+            if (
+              !q("#draftStatus").textContent.includes("accepted for delivery")
+            )
+              throw Error("Contact form failed");
+            w.fetch = async () => ({
+              ok: true,
+              json: async () => ({
+                success: false,
+                message: "Activate your form",
+              }),
+            });
+            change(q("#reply"), "example@example.com");
+            change(q("#message"), "Test activation");
+            q("#sendMessage").click();
+            await pause();
+            if (
+              !q("#draftStatus").textContent.includes("activation") ||
+              q("#message").value !== "Test activation"
+            )
+              throw Error("Activation handling failed");
+          }
+        } catch (e) {
+          problems.push([
+            file,
+            e.message,
+            f.contentDocument
+              .querySelector("#workspace")
+              ?.innerText?.slice(0, 60),
+          ]);
+        }
+        f.remove();
+      }
+      document.body.textContent = JSON.stringify({
+        problems,
+        results,
+        checked: queue.length,
+      });
+    }
+    run();
+  </script>
+</body>

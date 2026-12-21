@@ -1,0 +1,23 @@
+{
+  "name": "sellerkit-india",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && vite preview",
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "crypto-js": "4.2.0",
+    "fflate": "^0.8.2",
+    "jsbarcode": "3.12.1",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4",
+    "vite": "^7.3.0"
+  }
+}
